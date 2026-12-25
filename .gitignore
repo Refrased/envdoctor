@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+*.log
+.DS_Store
+
+# Real env files never belong in git. The examples/ fixture is the one
+# deliberate exception: it contains only fake values, on purpose, so the
+# demo in the README has something broken to find.
+.env
+.env.*
+!.env.example
+!examples/.env
+!examples/.env.example
