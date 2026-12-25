@@ -1,0 +1,42 @@
+{
+  "author": "Refrased",
+  "bin": {
+    "envdoctor": "bin/envdoctor.js"
+  },
+  "bugs": {
+    "url": "https://github.com/Refrased/envdoctor/issues"
+  },
+  "description": "Check your .env against .env.example: missing, extra, empty, duplicate and placeholder variables, malformed lines, and secrets about to be committed. Zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://refrased.dev",
+  "keywords": [
+    "env",
+    "dotenv",
+    "env-check",
+    "cli",
+    "ci",
+    "secrets",
+    "configuration",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "main": "src/cli.js",
+  "name": "envdoctor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Refrased/envdoctor.git"
+  },
+  "scripts": {
+    "start": "node bin/envdoctor.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0"
+}
