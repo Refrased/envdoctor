@@ -1,6 +1,7 @@
 'use strict';
 
 const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 function git(args, cwd) {
@@ -26,17 +27,23 @@ function git(args, cwd) {
  * @returns {Array<object>} issues
  */
 function checkGit(envPath, envName) {
-  const abs = path.resolve(envPath);
+  let abs = path.resolve(envPath);
+  try { abs = fs.realpathSync.native(abs); } catch { /* keep resolved */ }
   const dir = path.dirname(abs);
 
   const root = git(['rev-parse', '--show-toplevel'], dir);
   if (!root.ok || !root.out) return [];
+  // git prints forward slashes on Windows and the real path on macOS
+  // (/private/var/...), while path.resolve may give C:\\... or /var/... —
+  // normalize both sides or path.relative escapes the repo.
+  let rootDir = path.resolve(root.out);
+  try { rootDir = fs.realpathSync.native(rootDir); } catch { /* keep resolved */ }
 
-  const rel = path.relative(root.out, abs).split(path.sep).join('/');
+  const rel = path.relative(rootDir, abs).split(path.sep).join('/');
   if (rel.startsWith('../')) return [];
 
   const issues = [];
-  const tracked = git(['ls-files', '--error-unmatch', '--', rel], root.out);
+  const tracked = git(['ls-files', '--error-unmatch', '--', rel], rootDir);
   if (tracked.ok) {
     issues.push({
       severity: 'error',
@@ -49,7 +56,7 @@ function checkGit(envPath, envName) {
     return issues;
   }
 
-  const ignored = git(['check-ignore', '-q', '--', rel], root.out);
+  const ignored = git(['check-ignore', '-q', '--', rel], rootDir);
   if (!ignored.ok) {
     issues.push({
       severity: 'warning',
